@@ -53,6 +53,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
 .confetti{position:fixed;top:-16px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .title{color:var(--sun);font-weight:700}
+/* Kortskärmen ryms alltid i fönstret */
+main.fit{height:var(--app-h,100vh);min-height:430px;gap:10px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+main.fit>*{flex:none}main.fit>.card{flex:1 1 0;height:auto;min-height:0;overflow:hidden;gap:6px;padding:12px}
+@media (max-height:700px){main.fit .ava{width:52px!important;height:52px!important;font-size:42px!important}main.fit h2{font-size:23px}main.fit .card svg{width:36px;height:36px}main.fit .card .big{font-size:30px}main.fit .primary{padding:12px}}
+@media (max-height:560px){main.fit>.muted,main.fit>.center .muted{display:none}main.fit .card{line-height:1.3;gap:3px}main.fit .card svg{display:none}main.fit>button[data-a=home]{padding:6px}}
 @media (prefers-reduced-motion:reduce){.confetti{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -173,7 +178,9 @@ end(){
  ${scoreTable()}
  <button class="primary" data-a="start">Spela en runda till</button><button data-a="home">Ändra spelare och inställningar</button><button data-a="reset">Nollställ poängen</button>`;
 }};
-function render(){app.innerHTML=V[S.phase]();save();if(S.phase==="reveal")bindCard();if(S.phase==="drum")drum();tick()}
+const fit=()=>document.documentElement.style.setProperty("--app-h",innerHeight+"px");
+addEventListener("resize",fit);fit();
+function render(){app.className=S.phase==="reveal"?"fit":"";app.innerHTML=V[S.phase]();save();if(S.phase==="reveal")bindCard();if(S.phase==="drum")drum();tick()}
 function bindCard(){
  const c=document.getElementById("card");let open=false,busy=false;
  const back=()=>{c.classList.remove("open");c.innerHTML='<span class="big">Tryck här</span><span class="muted">för att se ditt kort</span>'};
