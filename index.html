@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1d1736">
+<title>Impostern</title>
+<meta name="claude:search" content="Impostern är ett svenskt partyspel för tre eller fler på en och samma mobil. Alla utom impostern får se ett hemligt ord, ger ledtrådar och röstar ut den misstänkte. Liknar Imposter, Spyfall och Undercover.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Ett spelkort i taget, en stor knapp längst ner */
+:root{color-scheme:dark;--bg:#1d1736;--panel:#2a2250;--line:#463b7a;--text:#f6f2ff;--muted:#b4a9d9;--sun:#ffc94a;--coral:#ff6b6b;--mint:#6fe0b8;--ink:#1d1736}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:460px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+h1,h2,.big{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:44px;font-weight:800}h2{font-size:30px;font-weight:800}p{margin:0}
+.muted{color:var(--muted)}.center{text-align:center}
+section{background:var(--panel);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+h3{margin:0;font-size:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent;cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 14px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--sun);border-color:var(--sun);color:var(--ink);font-size:19px;font-weight:700;padding:15px}
+input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip[aria-pressed=true]{background:var(--text);color:var(--ink);border-color:var(--text)}
+.step{width:46px;height:46px;font-size:22px;padding:0}
+label.check{display:flex;gap:10px;align-items:center}input[type=checkbox]{width:20px;height:20px;accent-color:var(--sun)}
+.card{height:340px;border-radius:24px;border:2px dashed var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:20px;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;width:100%;background:var(--panel)}
+.card.open{background:var(--text);color:var(--ink);border:2px solid var(--text)}
+.card .big{font-size:38px;font-weight:800;overflow-wrap:anywhere}
+.list{display:flex;flex-direction:column;gap:8px}.list button{display:flex;justify-content:space-between;text-align:left}
+.list button.sel{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.timer{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+.bad{color:var(--coral)}.good{color:var(--mint)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:4px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const WORDS={
+"Mat":"Pizza:Italien|Sushi:Ris|Pannkaka:Torsdag|Köttbullar:Möbelvaruhus|Tacos:Fredag|Glass:Sommar|Surströmming:Lukt|Kanelbulle:Fika|Lakrits:Svart|Popcorn:Mörker|Ost:Hål|Banan:Gul|Julskinka:Senap|Spaghetti:Lång|Våffla:Rutor",
+"Djur":"Älg:Skog|Pingvin:Frack|Giraff:Höjd|Haj:Tänder|Katt:Låda|Igelkott:Höst|Delfin:Smart|Uggla:Natt|Orm:Lång|Känguru:Ficka|Myra:Stack|Björn:Vinter|Flamingo:Rosa|Bläckfisk:Armar|Häst:Stall",
+"Platser":"Bibliotek:Tystnad|Flygplats:Väntan|Sjukhus:Vitt|Gym:Svett|Biograf:Mörker|Bastu:Värme|Skola:Rast|Camping:Tält|Kyrka:Klockor|Badhus:Klor|Tivoli:Kö|Fängelse:Galler|Museum:Gammalt|Stormarknad:Vagn|Fjällstuga:Snö",
+"Saker":"Paraply:Moln|Tandborste:Morgon|Nyckel:Metall|Fjärrkontroll:Soffa|Ryggsäck:Resa|Glasögon:Näsa|Stege:Höjd|Kudde:Mjuk|Kamera:Minne|Sax:Vass|Lampa:Tak|Spegel:Likadan|Cykel:Kedja|Ljus:Låga|Plånbok:Ficka",
+"Yrken":"Brandman:Stege|Kock:Kniv|Pilot:Moln|Tandläkare:Borr|Lärare:Tavla|Frisör:Spegel|Polis:Blått|Bonde:Jord|Clown:Näsa|Astronaut:Tyngdlös|Brevbärare:Hund|Snickare:Trä|Domare:Regler|Dykare:Djup|Trollkarl:Hatt",
+"Fritid":"Fotboll:Gräs|Skidåkning:Backe|Fiske:Tålamod|Schack:Rutor|Karaoke:Mikrofon|Dans:Takt|Golf:Hål|Simning:Bana|Brännboll:Skolavslutning|Pussel:Bitar|Bowling:Skor|Klättring:Rep|Trädgårdsarbete:Jord|Kurragömma:Räkna|Midsommarfirande:Blommor"};
+const KEY="impostern-v1";
+let S={phase:"setup",players:["","",""],imposters:1,cats:["Mat","Djur","Platser"],hint:true,custom:"",used:[],scores:{},minutes:3};
+function start(hot){try{const d=(hot&&hot.phase)?hot:JSON.parse(localStorage.getItem(KEY));if(d&&d.phase)S=Object.assign(S,d)}catch(e){}render()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const maxImp=()=>Math.max(1,Math.floor((S.players.length-1)/2));
+const names=()=>S.players.map((p,i)=>p.trim()||"Spelare "+(i+1));
+function pool(){
+ const out=[];
+ S.cats.forEach(c=>{if(WORDS[c])WORDS[c].split("|").forEach(x=>{const [w,h]=x.split(":");out.push({w,h,c})})});
+ if(S.cats.includes("Egna ord"))S.custom.split(/[\n,]/).map(s=>s.trim()).filter(Boolean).forEach(w=>out.push({w,h:"Egna ord",c:"Egna ord"}));
+ return out;
+}
+function newRound(){
+ const all=pool();if(!all.length)return;
+ let fresh=all.filter(x=>!S.used.includes(x.w));if(!fresh.length){S.used=[];fresh=all}
+ const pick=fresh[rnd(fresh.length)];S.used.push(pick.w);
+ const n=S.players.length;S.imposters=Math.min(S.imposters,maxImp());
+ const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=rnd(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
+ Object.assign(S,{phase:"reveal",word:pick,imp:idx.slice(0,S.imposters),out:[],turn:0,seen:false,sel:null,first:rnd(n),endsAt:null,result:null});
+ render();
+}
+function finish(impWin,why){
+ names().forEach((p,i)=>{const isImp=S.imp.includes(i);if(isImp===impWin)S.scores[p]=(S.scores[p]||0)+(impWin?2:1);else S.scores[p]=S.scores[p]||0});
+ S.result={impWin,why};S.phase="end";render();
+}
+function scoreTable(){
+ const r=names().map(p=>[p,S.scores[p]||0]).sort((a,b)=>b[1]-a[1]);
+ return `<section><h3>Poäng</h3><table>${r.map(([p,s])=>`<tr><td>${esc(p)}</td><td>${s}</td></tr>`).join("")}</table></section>`;
+}
+const V={
+setup(){
+ S.imposters=Math.min(S.imposters,maxImp());
+ const cats=[...Object.keys(WORDS),"Egna ord"];
+ return `<header><h1>Impostern</h1><p class="muted">Alla får samma hemliga ord. Utom en.</p></header>
+ <section><h3>Spelare (${S.players.length})</h3>
+ ${S.players.map((p,i)=>`<div class="row"><input class="grow" type="text" id="p${i}" data-p="${i}" maxlength="20" value="${esc(p)}" placeholder="Spelare ${i+1}" aria-label="Namn på spelare ${i+1}">${S.players.length>3?`<button data-a="del" data-i="${i}" aria-label="Ta bort spelare ${i+1}">✕</button>`:""}</div>`).join("")}
+ <button data-a="add" ${S.players.length>=15?"disabled":""}>Lägg till spelare</button></section>
+ <section><h3>Antal impostrar</h3><div class="row"><button class="step" data-a="imp" data-i="-1" ${S.imposters<=1?"disabled":""} aria-label="Färre">−</button><div class="grow center big" style="font-size:30px">${S.imposters}</div><button class="step" data-a="imp" data-i="1" ${S.imposters>=maxImp()?"disabled":""} aria-label="Fler">+</button></div>
+ <label class="check"><input type="checkbox" id="hint" ${S.hint?"checked":""}>Ge impostern en ledtråd</label></section>
+ <section><h3>Kategorier</h3><div class="chips">${cats.map(c=>`<button class="chip" data-a="cat" data-i="${c}" aria-pressed="${S.cats.includes(c)}">${c}</button>`).join("")}</div>
+ ${S.cats.includes("Egna ord")?`<textarea id="custom" rows="3" aria-label="Egna ord" placeholder="Ett ord per rad, eller separera med komma">${esc(S.custom)}</textarea>`:""}</section>
+ <button class="primary" data-a="start" ${pool().length?"":"disabled"}>Starta spelet</button>
+ ${pool().length?"":'<p class="bad center">Välj en kategori eller skriv in egna ord.</p>'}
+ <section><h3>Så spelar ni</h3><p class="muted">Skicka runt mobilen så att alla ser sitt kort i hemlighet. Säg sedan ett ord var som har med det hemliga ordet att göra. Impostern bluffar. Diskutera och rösta ut den ni misstänker. Åker sista impostern ut får den en chans att gissa ordet och vinna ändå.</p></section>`;
+},
+reveal(){
+ const p=names()[S.turn];
+ return `<p class="muted center">Kort ${S.turn+1} av ${S.players.length}</p>
+ <div class="center"><h2>Ge mobilen till ${esc(p)}</h2><p class="muted">Se till att ingen annan tittar.</p></div>
+ <button class="card" id="card"></button>
+ <button class="primary" id="next" data-a="next" ${S.seen?"":"disabled"}>${S.turn+1<S.players.length?"Dölj och skicka vidare":"Alla har sett, börja spela"}</button>
+ <button data-a="home">Avbryt rundan</button>`;
+},
+talk(){
+ const n=names(),alive=n.map((_,i)=>i).filter(i=>!S.out.includes(i));
+ const first=alive.includes(S.first)?S.first:alive[0];
+ return `<div class="center"><h2>${esc(n[first])} börjar</h2><p class="muted">Säg ett ord var, gå laget runt. Diskutera sedan.</p></div>
+ <section class="center"><div class="big timer" id="time" role="timer"></div>
+ <button data-a="timer">Starta om klockan</button></section>
+ <section><h3>Vem röstar ni ut?</h3><div class="list">${alive.map(i=>`<button data-a="sel" data-i="${i}" class="${S.sel===i?"sel":""}" aria-pressed="${S.sel===i}"><span>${esc(n[i])}</span></button>`).join("")}</div></section>
+ <button class="primary" data-a="vote" ${S.sel===null?"disabled":""}>${S.sel===null?"Välj en spelare":"Rösta ut "+esc(n[S.sel])}</button>
+ <button data-a="home">Avbryt rundan</button>`;
+},
+verdict(){
+ const i=S.last,isImp=S.imp.includes(i),left=S.imp.filter(x=>!S.out.includes(x)).length;
+ const head=`<div class="center"><h2 class="${isImp?"good":"bad"}">${esc(names()[i])} var ${isImp?"impostern!":"inte impostern"}</h2></div>`;
+ if(isImp&&!left)return head+`<p class="center">Sista chansen: säg högt vilket ordet är. De andra avgör om det är rätt.</p>
+ <button data-a="guess" data-i="1">Gissade rätt</button><button class="primary" data-a="guess" data-i="0">Gissade fel</button>`;
+ return head+`<p class="center muted">${left===1?"En imposter":left+" impostrar"} kvar i spelet.</p><button class="primary" data-a="cont">Fortsätt spela</button>`;
+},
+end(){
+ const n=names(),r=S.result;
+ return `<div class="center"><h2 class="${r.impWin?"bad":"good"}">${r.impWin?(S.imp.length>1?"Impostrarna vann":"Impostern vann"):"Gänget vann"}</h2><p>${r.why}</p></div>
+ <section class="center"><p class="muted">Hemliga ordet var</p><div class="big" style="font-size:34px">${esc(S.word.w)}</div>
+ <p class="muted">${S.imp.length>1?"Impostrar":"Impostern"}: <b>${S.imp.map(i=>esc(n[i])).join(", ")}</b></p></section>
+ ${scoreTable()}
+ <button class="primary" data-a="start">Spela en runda till</button><button data-a="home">Ändra spelare och inställningar</button><button data-a="reset">Nollställ poängen</button>`;
+}};
+function render(){app.innerHTML=V[S.phase]();save();if(S.phase==="reveal")bindCard();tick()}
+function bindCard(){
+ const c=document.getElementById("card");
+ const hide=()=>{c.classList.remove("open");c.innerHTML='<span class="big">Håll inne</span><span class="muted">för att se ditt kort</span>'};
+ const show=()=>{const imp=S.imp.includes(S.turn);c.classList.add("open");
+  c.innerHTML=imp?`<span>Du är</span><span class="big">IMPOSTERN</span><span>${S.hint?"Ledtråd: <b>"+esc(S.word.h)+"</b>":"Bluffa dig igenom!"}</span>`
+  :`<span>Hemliga ordet är</span><span class="big">${esc(S.word.w)}</span><span>${esc(S.word.c)}</span>`;
+  S.seen=true;document.getElementById("next").disabled=false;save()};
+ hide();
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);show()};
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=c.onblur=hide;
+ c.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();show()}};
+ c.onkeyup=hide;c.oncontextmenu=e=>e.preventDefault();
+}
+function tick(){
+ const el=document.getElementById("time");if(!el)return;
+ const s=S.endsAt?Math.max(0,Math.ceil((S.endsAt-Date.now())/1000)):S.minutes*60;
+ el.textContent=s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"Rösta!";
+}
+setInterval(tick,500);
+app.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.p!==undefined)S.players[+t.dataset.p]=t.value;
+ if(t.id==="hint")S.hint=t.checked;
+ if(t.id==="custom"){S.custom=t.value;app.querySelector('[data-a=start]').disabled=!pool().length}
+ save()});
+app.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i;
+ if(a==="add")S.players.push("");
+ else if(a==="del")S.players.splice(+i,1);
+ else if(a==="imp")S.imposters+=+i;
+ else if(a==="cat")S.cats=S.cats.includes(i)?S.cats.filter(c=>c!==i):[...S.cats,i];
+ else if(a==="start"){const l=names().map(x=>x.toLowerCase());
+  if(new Set(l).size<l.length){b.textContent="Två spelare har samma namn";return}
+  return newRound()}
+ else if(a==="home")S.phase="setup";
+ else if(a==="reset")S.scores={};
+ else if(a==="next"){if(S.turn+1<S.players.length){S.turn++;S.seen=false}else{S.phase="talk";S.endsAt=Date.now()+S.minutes*60000}scrollTo(0,0)}
+ else if(a==="timer")S.endsAt=Date.now()+S.minutes*60000;
+ else if(a==="sel")S.sel=+i;
+ else if(a==="vote"){S.out.push(S.sel);S.last=S.sel;S.sel=null;S.endsAt=null;
+  const left=S.imp.filter(x=>!S.out.includes(x)).length,crew=S.players.length-S.out.length-left;
+  if(left&&left>=crew)return finish(true,"Impostrarna är lika många som de andra.");
+  S.phase="verdict";scrollTo(0,0)}
+ else if(a==="cont"){S.phase="talk";S.endsAt=Date.now()+S.minutes*60000}
+ else if(a==="guess")return finish(i==="1",i==="1"?"Impostern gissade ordet.":"Alla impostrar avslöjades.");
+ render()});
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
