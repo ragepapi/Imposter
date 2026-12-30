@@ -137,7 +137,7 @@ setup(){
  <label class="check"><input type="checkbox" id="sound" ${S.mute?"":"checked"}>Ljud och vibration</label>
  <button class="primary" data-a="start" ${pool().length?"":"disabled"}>Starta spelet</button>
  ${pool().length?"":'<p class="bad center">Välj en kategori eller skriv in egna ord.</p>'}
- <section><h3>Så spelar ni</h3><p class="muted">Skicka runt mobilen så att alla ser sitt kort i hemlighet. Säg sedan ett ord var som har med det hemliga ordet att göra. Impostern bluffar. Diskutera och rösta ut den ni misstänker. Åker sista impostern ut får den en chans att gissa ordet och vinna ändå.</p></section>`;
+ <section><h3>Så spelar ni</h3><p class="muted">Skicka runt mobilen så att alla ser sitt kort i hemlighet. Säg sedan ett ord var som har med det hemliga ordet att göra. Impostern bluffar. Diskutera och rösta ut den ni misstänker. Åker sista impostern ut får impostern en sista chans att gissa det hemliga ordet och vinna ändå.</p></section>`;
 },
 reveal(){
  const p=names()[S.turn];
@@ -161,8 +161,8 @@ drum(){return `<div class="drum">${ava(S.last,140)}<h2>${esc(names()[S.last])} v
 verdict(){
  const i=S.last,isImp=S.imp.includes(i),left=S.imp.filter(x=>!S.out.includes(x)).length;
  const head=`<div class="center pop">${ava(i,110)}<h2 class="${isImp?"good":"bad"}">${esc(names()[i])} var ${isImp?"impostern!":"inte impostern"}</h2></div>`;
- if(isImp&&!left)return head+`<p class="center">Sista chansen: säg högt vilket ordet är. De andra avgör om det är rätt.</p>
- <button data-a="guess" data-i="1">Gissade rätt</button><button class="primary" data-a="guess" data-i="0">Gissade fel</button>`;
+ if(isImp&&!left)return head+`<p class="center"><b>Sista chansen för impostern!</b><br>${esc(names()[i])}, gissa det hemliga ordet högt. Gissar du rätt vinner du ändå. De andra avgör.</p>
+ <button data-a="guess" data-i="1">Impostern gissade rätt</button><button class="primary" data-a="guess" data-i="0">Impostern gissade fel</button>`;
  return head+`<p class="center muted">${left===1?"En imposter":left+" impostrar"} kvar i spelet.</p><button class="primary" data-a="cont">Fortsätt spela</button>`;
 },
 end(){
